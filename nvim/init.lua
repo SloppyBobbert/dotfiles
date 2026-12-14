@@ -626,6 +626,14 @@ require('lazy').setup({
       --  See `:help lsp-config` for information about keys and how to configure
       ---@type table<string, vim.lsp.Config>
       local servers = {
+        bashls = {},
+        cssls = {},
+        dockerls = {},
+        html = {},
+        jsonls = {},
+        sqlls = {},
+        taplo = {},
+        yamlls = {},
         clangd = {},
         -- gopls = {},
         pyright = {},
@@ -824,6 +832,16 @@ require('lazy').setup({
     },
   },
 
+  {
+    'folke/tokyonight.nvim',
+    priority = 1000,
+    opts = {
+      styles = {
+        comments = { italic = false },
+      },
+    },
+  },
+
   -- Highlight todo, notes, etc in comments
   {
     'folke/todo-comments.nvim',
@@ -953,7 +971,7 @@ require('lazy').setup({
   },
 })
 
-vim.cmd.colorscheme 'noir'
+vim.cmd.colorscheme 'tokyonight-night'
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

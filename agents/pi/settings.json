@@ -1,0 +1,14 @@
+{
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.1-sol",
+  "defaultThinkingLevel": "high",
+  "defaultTools": [
+    "+codemode"
+  ],
+  "defaultProjectTrust": "ask",
+  "compaction": {
+    "enabled": true
+  },
+  "quietStartup": true,
+  "enableInstallTelemetry": false
+}

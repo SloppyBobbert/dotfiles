@@ -2,9 +2,11 @@
 from pathlib import Path
 import json
 import re
+import runpy
 import subprocess
 import tomllib
 import unittest
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -69,6 +71,53 @@ class ExportTest(unittest.TestCase):
         settings = json.loads((ROOT / 'vscode/appearance.json').read_text())
         self.assertFalse(any(re.search(r'token|password|api.?key|interpreter|remote|workspace', key, re.I)
                              for key in settings))
+
+    def test_agent_exports_have_no_runtime_settings(self):
+        root = ROOT / 'agents'
+        pi = json.loads((root / 'pi/settings.json').read_text())
+        self.assertEqual(set(pi), {'defaultProvider', 'defaultModel', 'defaultThinkingLevel',
+                                   'defaultTools', 'defaultProjectTrust', 'compaction',
+                                   'quietStartup', 'enableInstallTelemetry'})
+        self.assertEqual(pi['defaultProjectTrust'], 'ask')
+        self.assertEqual(pi['compaction'], {'enabled': True})
+        codex = tomllib.loads((root / 'codex/config.toml').read_text())
+        self.assertEqual(set(codex), {'approval_policy', 'sandbox_mode', 'model',
+                                      'model_reasoning_effort', 'mcp_servers'})
+        self.assertEqual(codex['mcp_servers'], {'context7': {'url': 'https://mcp.context7.com/mcp'}})
+        t3 = json.loads((root / 't3/preferences.json').read_text())
+        self.assertEqual({section: set(values) for section, values in t3.items()}, {
+            'environment': {'defaultThreadEnvMode', 'newWorktreesStartFromOrigin'},
+            'client': {'diffIgnoreWhitespace', 'diffFilesCollapsed', 'diffLayout'},
+            'defaultModel': {'provider', 'model', 'thinking'},
+        })
+        snippets = {'README.md', 'pi/settings.json', 'codex/config.toml',
+                    'codex/instructions.md', 't3/preferences.json'}
+        for path in files():
+            if path.is_relative_to(root):
+                rel = path.relative_to(root).as_posix()
+                self.assertTrue(rel in snippets or re.fullmatch(
+                    r'skills/[^/]+/(SKILL\.md|agents/openai\.yaml)', rel), rel)
+
+    def test_start_page_retries_focus_races_only(self):
+        place = runpy.run_path(str(ROOT / 'aerospace/start-page.py'))['place']
+        snap = place.__globals__['SNAP']
+        for error, expected in [('Focused window changed', 2), ('Permission denied', 1)]:
+            with self.subTest(error=error):
+                snap_calls = []
+
+                def run(*args):
+                    if args[0] == snap:
+                        snap_calls.append(args)
+                        if len(snap_calls) == 1:
+                            raise subprocess.CalledProcessError(1, args, stderr=error)
+
+                with patch.dict(place.__globals__, run=run, wait_for=Mock(), time=Mock()):
+                    if expected == 2:
+                        place('123', 'home-zen')
+                    else:
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            place('123', 'home-zen')
+                self.assertEqual(len(snap_calls), expected)
 
     def test_experimental_mouse_listener_is_not_started(self):
         config = tomllib.loads((ROOT / 'aerospace/aerospace.toml').read_text())

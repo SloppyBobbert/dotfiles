@@ -117,14 +117,20 @@ def place(window_id, action):
     wait_for('full-screen exit', lambda: any(w['id'] == window_id and w['layout'] != 'macos_native_fullscreen'
                                            for w in app_windows()))
     run(AERO, 'move-node-to-workspace', '--window-id', window_id, '1')
-    run(AERO, 'focus', '--window-id', window_id)
-    # Let the native focus notification reach the app before checking its AX window.
-    time.sleep(.15)
-    run(SNAP, action, window_id)
+    for attempt in range(3):
+        run(AERO, 'focus', '--window-id', window_id)
+        # Kitty can finish an earlier focus change after AeroSpace reports success.
+        time.sleep(.15)
+        try:
+            run(SNAP, action, window_id)
+            return
+        except subprocess.CalledProcessError as error:
+            if attempt == 2 or 'focused window changed' not in (error.stderr or '').lower():
+                raise
 
 
 def configure_home_fonts(address):
-    for role, size in (('btop', 13), ('television', 14), ('terminal', 14)):
+    for role, size in (('btop', 12), ('television', 14), ('terminal', 14)):
         match = 'var:start_page=' + role
         kitty(address, 'focus-window', '--match', match)
         kitty(address, 'action', '--match', match, 'change_font_size current ' + str(size))
@@ -169,12 +175,13 @@ def main():
         television_id = ensure_terminal(address, 'television')
         configure_home_fonts(address)
         run(AERO, 'workspace', '1')
-        for window_id, action in ((zen_id, 'home-zen'), (terminal_id, 'home-terminal'),
-                                  (btop_id, 'home-btop'), (television_id, 'home-tv')):
+        # Reuse the original slots without changing their geometry.
+        for window_id, action in ((zen_id, 'home-zen'), (television_id, 'home-terminal'),
+                                  (terminal_id, 'home-btop'), (btop_id, 'home-tv')):
             place(window_id, action)
         focus_home_terminals(address)
         run(AERO, 'focus', '--window-id', str(zen_id))
-        print('Startup page ready: Zen above fastfetch on the left; btop above Television on the right.')
+        print('Startup page ready: Zen above Television on the left; fastfetch above btop on the right.')
         print(json.dumps({'zen': int(zen_id), 'terminal': terminal_id, 'btop': btop_id,
                           'television': television_id}))
 

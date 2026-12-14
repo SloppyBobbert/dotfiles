@@ -6,6 +6,7 @@ local p = {
   text = '#D4D4D4', secondary = '#A0A0A0', comment = '#919191',
   directory = '#B8B8B8', link = '#B0B0B0', border = '#525252',
   accent = '#88A57D', warning = '#F56E0F', error = '#F25623',
+  keyword = '#B4A0BC', func = '#8FAFC1', type = '#C4B188', literal = '#CAA07A',
 }
 
 vim.cmd.highlight('clear')
@@ -71,22 +72,22 @@ hi('SpellCap', { sp = p.warning, undercurl = true })
 hi('SpellRare', { sp = p.secondary, undercurl = true })
 hi('SpellLocal', { sp = p.secondary, undercurl = true })
 
--- Normal syntax is neutral; colour describes state, not language tokens.
+-- Keep the neutral UI while distinguishing language tokens.
 hi('Comment', { fg = p.comment, italic = false })
-hi('Constant', { fg = p.secondary })
-hi('String', { fg = p.text })
+hi('Constant', { fg = p.literal })
+hi('String', { fg = p.accent })
 hi('Character', { link = 'String' })
-hi('Number', { fg = p.secondary })
+hi('Number', { fg = p.literal })
 hi('Boolean', { link = 'Number' })
 hi('Float', { link = 'Number' })
 hi('Identifier', { fg = p.text })
-hi('Function', { fg = p.text })
-hi('Statement', { fg = p.text })
+hi('Function', { fg = p.func })
+hi('Statement', { fg = p.keyword })
 hi('Operator', { fg = p.secondary })
-hi('Keyword', { fg = p.text })
-hi('PreProc', { fg = p.text })
-hi('Type', { fg = p.directory })
-hi('Special', { fg = p.text })
+hi('Keyword', { fg = p.keyword })
+hi('PreProc', { fg = p.keyword })
+hi('Type', { fg = p.type })
+hi('Special', { fg = p.literal })
 hi('Delimiter', { fg = p.secondary })
 hi('SpecialComment', { fg = p.comment, bold = true })
 hi('Debug', { fg = p.secondary })

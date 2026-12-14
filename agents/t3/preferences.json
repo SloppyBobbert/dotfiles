@@ -1,0 +1,16 @@
+{
+  "environment": {
+    "defaultThreadEnvMode": "worktree",
+    "newWorktreesStartFromOrigin": true
+  },
+  "client": {
+    "diffIgnoreWhitespace": false,
+    "diffFilesCollapsed": true,
+    "diffLayout": "stacked"
+  },
+  "defaultModel": {
+    "provider": "pi",
+    "model": "openai-codex/gpt-6.2-sol",
+    "thinking": "high"
+  }
+}

@@ -8,7 +8,7 @@ Each application has its own folder. These files are a reviewed export, not a co
 - `kitty/`: terminal colors, glass settings, file-opening rules, and safe directory-link support.
 - `sketchybar/`: the continuous status bar, workspace indicators, and update script.
 - `television/`: picker settings and the folder-by-folder browser.
-- `nvim/`: Kickstart-based Neovim configuration, the neutral Noir theme, plugin declarations, and lock file.
+- `nvim/`: Kickstart-based Neovim configuration with Tokyo Night as the default theme and Noir as an alternative.
 - `aerospace/`: window-manager settings, the startup page, and Swift window-placement source.
 - `borders/`: rounded active and inactive window outlines.
 - `btop/`: the restrained Cosmic Noir dashboard theme and settings.
@@ -21,6 +21,7 @@ Each application has its own folder. These files are a reviewed export, not a co
 - `zen/`: browser CSS overrides and three safe font/session preferences.
 - `rstudio/`: the editor-theme preference only.
 - `macos/`: native appearance and snapping notes.
+- [`agents/`](agents/README.md): selected Pi, Codex, and T3 preferences and shared skills.
 
 ## Before installing
 
@@ -61,9 +62,9 @@ Start SketchyBar and JankyBorders with their own service setup; the AeroSpace ho
 
 The startup page uses workspace 1:
 
-- Left 60%: Zen in the upper 80%, with the short terminal summary below.
-- Right 40%: full btop above Television.
-- The btop window uses SF Mono 13; the other terminals use 14.
+- Left 60%: Zen in the upper 80%, with Television below.
+- Right 40%: short terminal summary above full btop.
+- The btop window uses SF Mono 12; the other terminals use 14.
 
 The script reuses its tagged terminal windows. Running it can move the managed windows to the saved layout.
 The optional quarter-edge mouse listener is experimental and disabled. Native side-edge snapping remains the default.
